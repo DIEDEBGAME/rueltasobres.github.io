@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>DIEDEB SPACE ELITE</title>
+    <style>
+        body {
+            background: #000;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            color: #00ffcc; font-family: 'Segoe UI', Roboto, sans-serif;
+            text-align: center; margin: 0; overflow-x: hidden;
+            animation: stars 60s linear infinite;
+        }
+        @keyframes stars { from { background-position: 0 0; } to { background-position: 1000px 1000px; } }
+
+        .container { 
+            max-width: 500px; margin: 40px auto; 
+            background: rgba(0, 20, 40, 0.8);
+            padding: 20px; border-radius: 30px;
+            border: 2px solid #00ffcc;
+            box-shadow: 0 0 50px rgba(0, 255, 204, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        
+        #canvas-container { position: relative; width: 350px; height: 350px; margin: 30px auto; }
+        canvas { border-radius: 50%; box-shadow: 0 0 40px #00ffcc; transition: transform 4s cubic-bezier(0.1, 0, 0.2, 1); }
+        
+        #pointer {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 15px solid transparent;
+            border-right: 15px solid transparent; border-top: 35px solid #ff3333; z-index: 20;
+            filter: drop-shadow(0 0 10px #ff0000);
+        }
+
+        input { 
+            background: #000; color: #00ffcc; border: 2px solid #00ffcc; 
+            padding: 15px; border-radius: 30px; font-size: 18px; width: 70%; 
+            margin-top: 20px; text-align: center; outline: none;
+        }
+        button { 
+            background: linear-gradient(45deg, #00ffcc, #0099ff); color: #000; 
+            border: none; padding: 15px 35px; border-radius: 30px; 
+            font-weight: bold; cursor: pointer; margin-top: 15px; font-size: 18px;
+            text-transform: uppercase; transition: 0.3s;
+        }
+        button:hover { transform: scale(1.1); box-shadow: 0 0 20px #00ffcc; }
+        
+        #display-msg { font-size: 26px; margin: 25px 0; font-weight: bold; height: 40px; color: #fff; text-shadow: 0 0 10px #00ffcc; }
+        
+        .mision { background: rgba(0,0,0,0.6); border: 1px solid #00ffcc; padding: 15px; border-radius: 15px; margin-top: 20px; }
+        .slot { display: inline-block; padding: 8px 12px; margin: 5px; border: 1px solid #333; color: #333; border-radius: 5px; font-size: 14px; }
+        .active { color: #00ffcc; border-color: #00ffcc; box-shadow: 0 0 15px #00ffcc; background: rgba(0,255,204,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="margin:0; letter-spacing: 3px;">DIEDEB SPACE</h1>
+    <p style="font-size: 12px; color: #0099ff;">SISTEMA DE PREMIOS GALÁCTICOS</p>
+    
+    <div id="canvas-container">
+        <div id="pointer"></div>
+        <canvas id="wheel" width="350" height="350"></canvas>
+    </div>
+
+    <input type="text" id="codeIn" placeholder="CÓDIGO DE SOBRE">
+    <br>
+    <button onclick="spin()">INICIAR SALTO</button>
+
+    <div id="display-msg">CENTRAL DE MANDO LISTA</div>
+
+    <div class="mision">
+        <p style="margin: 0 0 10px 0; font-size: 14px;">MISIÓN: SOBRES GRATIS</p>
+        <span id="m1" class="slot">???</span>
+        <span id="m2" class="slot">???</span>
+        <span id="m3" class="slot">???</span>
+        <span id="m4" class="slot">???</span>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const premios = ["Desc. $2", "Desc. $1", "Desc. $3", "Desc. $5", "Desc. $4", "Desc. $0", "Desc. $6", "2x1 a $5", "Desc. $2"];
+    const colores = ["#001a1a", "#003333", "#004d4d", "#006666", "#008080", "#009999", "#00b3b3", "#00cccc", "#00e6e6"];
+    
+    const normales = ["oopp", "hjjkl", "mamama", "tatoto", "rapmama", "mojangactualizatujuego", "oscartacaño", "goticaofemboy", "mundial2026", "hbomaxchg", "tv20236", "2032", "tata", "toto", "diedebgold", "megamamut", "estelar", "nebulosa", "cometa2026", "agujeronegro", "supernova", "vialactea", "diedebspace", "titanestelar", "polvocosmico", "orbitazero", "rayogamma", "planetaX", "asteroide", "lunar", "solarinferno", "galaxiahunter", "espaciovacio", "alienpack", "meteoro", "cosmico777"];
+    const misionCods = ["mas", "dos", "sobres", "gratis"];
+    
+    let rotating = false;
+
+    function dibujarRuleta() {
+        const slice = (2 * Math.PI) / premios.length;
+        premios.forEach((p, i) => {
+            const ang = i * slice;
+            ctx.beginPath();
+            ctx.fillStyle = colores[i];
+            ctx.moveTo(175, 175);
+            ctx.arc(175, 175, 175, ang, ang + slice);
+            ctx.fill();
+            ctx.strokeStyle = "#00ffcc";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(175, 175);
+            ctx.rotate(ang + slice / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 15px Arial";
+            ctx.fillText(p, 165, 5);
+            ctx.restore();
+        });
+    }
+
+    function spin() {
+        if (rotating) return;
+        let val = document.getElementById("codeIn").value.toLowerCase().trim();
+        let used = JSON.parse(localStorage.getItem("sp_used") || "[]");
+
+        if (used.includes(val)) { document.getElementById("display-msg").innerText = "SISTEMA: CÓDIGO AGOTADO"; return; }
+        
+        if (misionCods.includes(val)) {
+            used.push(val); localStorage.setItem("sp_used", JSON.stringify(used));
+            let m = JSON.parse(localStorage.getItem("sp_prog") || "[]");
+            if(!m.includes(val)) m.push(val);
+            localStorage.setItem("sp_prog", JSON.stringify(m));
+            document.getElementById("display-msg").innerText = "¡CRISTAL DETECTADO!";
+            document.getElementById("codeIn").value = "";
+            updateUI();
+            return;
+        }
+
+        if (normales.includes(val)) {
+            rotating = true;
+            used.push(val);
+            localStorage.setItem("sp_used", JSON.stringify(used));
+            
+            // Cálculo del giro: 5 a 10 vueltas + ángulo aleatorio
+            const deg = Math.floor(3000 + Math.random() * 3000);
+            canvas.style.transform = `rotate(${deg}deg)`;
+            document.getElementById("display-msg").innerText = "SALTANDO AL HIPERESPACIO...";
+
+            setTimeout(() => {
+                rotating = false;
+                // Calcular premio: El puntero está arriba (-90 grados o 270 grados en el círculo)
+                const actualDeg = deg % 360;
+                const sliceDeg = 360 / premios.length;
+                // La ruleta gira horario, así que restamos de 360 y ajustamos por el desfase del dibujo
+                const index = Math.floor(((360 - actualDeg + 270) % 360) / sliceDeg);
+                
+                document.getElementById("display-msg").innerText = "¡RECIBISTE: " + premios[index] + "!";
+                document.getElementById("codeIn").value = "";
+            }, 4000);
+        } else {
+            document.getElementById("display-msg").innerText = "ERROR: SEÑAL NO RECONOCIDA";
+        }
+    }
+
+    function updateUI() {
+        let m = JSON.parse(localStorage.getItem("sp_prog") || "[]");
+        misionCods.forEach((c, i) => {
+            if(m.includes(c)) {
+                let el = document.getElementById("m"+(i+1));
+                el.innerText = c.toUpperCase();
+                el.classList.add("active");
+            }
+        });
+        if(m.length === 4) {
+            document.getElementById("display-msg").innerHTML = "<span style='color:#ffcc00;'>¡RECOMPENSA MÁXIMA DESBLOQUEADA!</span>";
+        }
+    }
+
+    dibujarRuleta();
+    updateUI();
+</script>
+</body>
+</html>
